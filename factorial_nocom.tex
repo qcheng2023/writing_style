@@ -1,0 +1,792 @@
+
+
+\documentclass{elsart}
+ 
+ 
+\usepackage{latexsym, amsmath}
+\journal{Theoretical Computer Science}
+
+%
+%
+ 
+ 
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{proposition}{Proposition}
+%
+\newenvironment{proof}{{\it Proof:\/}}{\hfill $\Box$\\ }
+
+\newcommand{\Z}{\mbox{\bf Z}}
+\newcommand{\F}{\mbox{\bf  F}}
+\newcommand{\Q}{\mbox{\bf  Q}}
+\newcommand{\E}{{\mathcal  E}}
+\newcommand{\R}{\mbox{\bf  R}}
+\newcommand{\Y}{{\mathcal Y}} 
+
+\begin{document}
+\begin{frontmatter}
+
+\title{On the Ultimate Complexity of
+Factorials \thanksref{conf} }
+
+\thanks[conf]{The preliminary version of this paper appeared in
+the Proceeding of The 20th International Symposium on Theoretical
+Aspects of Computer Science (STACS), Lecture Notes in Computer Science
+2607, Springer.  This research is partially supported by NSF Career
+Award CCR-0237845}
+
+%
+ 
+\author{Qi Cheng}
+\ead{qcheng@cs.ou.edu}
+\address{School of Computer Science,
+the University of Oklahoma,
+Norman, OK 73019, USA.
+}
+
+
+
+%
+
+
+\begin{abstract}
+It has long been observed that certain factorization algorithms
+provide a way to write the product of many different integers succinctly.
+In this paper, we study the problem of representing the product of
+{\em all} integers from $1$ to $n$ (i.e. $n!$) by straight-line programs.
+Formally, we say that a sequence of integers $a_n$ is ultimately
+$f(n)$-computable, if there exists a nonzero integer sequence $m_n$
+such that for any $n$, $a_n m_n$ can be computed by a straight-line
+program (using only additions, subtractions and multiplications) of
+length at most $f(n)$.  Shub and Smale~\cite{ShubSm95} showed that if
+$n!$ is ultimately hard to compute, then the algebraic version of $NP
+\not= P$ is true.  Assuming a widely believed number theory conjecture
+concerning smooth numbers in a short interval, a subexponential upper
+bound ($exp(c\sqrt{\log n \log\log n})$) for the ultimate complexity
+of $n!$ is proved in this paper, and a randomized subexponential algorithm
+constructing such a short straight-line program is presented as well.
+
+{\it Classification of Topics:} Computational and structural complexity.
+\end{abstract}
+
+\end{frontmatter}
+
+\section{Introduction}
+
+Computing the factorial function ($n!$) is an interesting problem in
+computational complexity.  Because of the size of the number,
+ computing $n!$ certainly takes exponential time.  One can
+instead study the modular factorial $n! \bmod m$.  Given an
+integer $m \geq 2$, the smallest positive integer $\alpha$ such that
+$\gcd(\alpha ! \bmod m,m) > 1$ is a prime factor of $m$.
+For every integer $n \geq \alpha$, $\gcd( n! \bmod m, m)$ is greater than $1$,
+hence we can use binary search to find $\alpha$ if we know how to
+compute $n! \bmod m$ efficiently for any $m$ and $n$.  This shows that
+the integer factorization problem can be reduced to computing $n!
+\bmod m$.  It is very interesting to compare modular exponentiation
+with modular factorial.  In some sense, the reason that primality
+testing is easy while factoring is hard is because modular
+exponentiation is easy but modular factorial is hard.  This statement
+may underestimate the complexity of modular factorial, as it is
+believed that computing $n! \bmod m$ is much harder than the integer
+factorization problem.  We do not even know whether computing modular
+factorial is an NP-easy problem or not.
+
+One approach we may take to compute $n! \bmod m$ is
+to find a short straight-line program for $n!$.
+This problem relates to the algebraic model of computation
+\cite{BlumSh89,BlumCu97,Burgisser01}.
+In the algebraic model, 
+it makes sense to ask whether the factorial problem 
+has a polynomial time algorithm, because in this context,
+to estimate the time complexity,
+we only count the number of ring operations used to compute $n!$
+regardless of the size of the operands.
+Sometimes, algebraic complexity is also called non-scalar complexity.
+If the function $n!$ has polynomial time algebraic complexity,
+or equivalently, every integer $n!$ has a short straight-line program
+uniformly, then by doing modulo $m$ in every step, we would obtain a polynomial
+time algorithm to compute $n! \bmod m$ on a Turing machine,
+which is thought to be unlikely.
+Throughout this paper, we assume that a straight-line program
+only contains ring operations.
+Shamir \cite{Shamir79} showed that if  division (computing remainder and
+quotient) is allowed, then  $n!$ can be 
+computed by a straight-line program of polynomial length. 
+
+
+The ultimate complexity of a number was first studied 
+in \cite{ShubSm95} by Shub and Smale. 
+They found a surprising relation between
+the ultimate complexity of $n!$ and the algebraic version of
+$NP$ vs. $P$ problem. We say that $n!$ is ultimately hard to
+compute, if there does not exist a non-zero integer sequence $m_n$,
+such that $n! m_n$ can be computed by  straight-line programs of
+length $(\log n)^c$ for an absolute constant $c$.  
+It was proved in \cite{ShubSm95}:
+%
+%
+\begin{quotation}\it
+If $n!$ is ultimately
+hard to compute, then the algebraic version of $NP\not=P$ is true.
+\end{quotation} 
+Note that in the Turing model,
+proving that the modular factorial problem is hard does not necessarily
+imply that  $NP\not= P$. There is no corresponding concept
+of the ultimate complexity in the Turing model.
+
+So far the best algorithm we know computes $n!$ in
+$O(\sqrt{n} \log^2 n)$ ring operations over $\Z$
+\cite{Strassen76,BurgisserCl97}.
+No better upper bound has been reported
+for the ultimate complexity of $n!$. It has long been
+noticed that certain factorization algorithms provide
+a way to write the product of many different primes succinctly.
+For instance,
+Lenstra's elliptic curve factorization method \cite{Lenstra87}, 
+performs algebraic computation modulo the integer to be factored,
+but the operations remain the same for all inputs of a certain size.
+The algebraic computation essentially generates a number 
+with a lot of prime factors, since it factors almost 
+all integers of the size.
+%
+%
+%
+%
+%
+%
+%
+%
+However, these algorithms do not directly give us a
+straight-line program to compute a product of $n!$,
+because
+
+
+
+\begin{enumerate}
+\item Divisions are essential in 
+these algorithms.
+For instance, in the elliptic curve factorization method,
+splitting of an integer $n$ happens precisely when the inverse of a integer 
+modulo $n$ does not exist.
+\item More importantly, all the fast factorization algorithms 
+are random in nature. The time complexity of a randomized algorithm 
+is an {\em average} measurement. Practically the algorithms
+should work as expected, but theoretically it is possible
+that for any integer $n$,
+there are bad choices of random bits 
+such that the  algorithm will take exponential time to stop.
+Hence for any choice of random bits of a certain length, there are 
+integers which cannot be factored.
+\end{enumerate}
+
+
+In this paper we give a formal proof of a subexponential upper bound
+for the ultimate complexity of $n!$ under a widely believed number
+theory conjecture.  Our result is constructive in the sense that we
+can construct the straight-line program from $n$ in subexponential
+time.  More precisely, our paper presents a Monte Carlo 
+algorithm (certainly in the Turing model), given a natural number $n$
+as input, output a straight-line program which computes a non-zero
+multiple of $n!$ with probability better than a constant. The
+algorithm runs in subexponential time, hence the output straight-line
+program will have at most a subexponential length.  Our result
+suggests that the algebraic complexity of certain product of $n!$ is
+not as high as the complexity of $n!$, even though the product looks
+more random than $n!$. Note that by a simple counting argument,
+we can prove that there exists a divisor of $n!$ which has exponential
+straight-line complexity.  Our result also shows that the complexity
+of certain multiple of $n!$ is much closer to the integer
+factorization problem than the complexity of $n!$ itself.
+
+It is interesting to note that we do not know whether
+there exists
+a subexponential straight line program for the polynomial
+$(x-1) \cdots (x-n)$, or any polynomial with a lot of
+distinct integral roots.
+If we apply the same technique in the paper to construct
+straight line program, we encounter obstacles 
+from the Uniform Boundedness Theorem \cite{Cheng02}.
+
+
+%
+%
+
+
+
+\subsection{Main Results}
+
+We call a number smooth if all of its prime factors
+are small. More precisely, a number is said to be $y$-smooth,
+if all of its prime factors are less than or equal to $y$. Let
+$$ \Psi(x,y) = | \{ n \leq x: n\ is\ y-smooth \} |.$$
+Throughout this paper, $\log $ denotes the natural logarithm.
+Let $ L_x [c] $ denote  
+$ e^{c \sqrt{\log x\log\log x}} $.
+The following proposition  about $\Psi(x, L_x [ a ])$
+was proved in \cite{CanfieldEr83}.
+
+\begin{proposition}
+For any constant $a$, $\Psi(x, L_x [ a ]) = xL_x[ -1/(2a) + o(1)]$.
+\end{proposition}
+
+It was conjectured that the smooth number in some short interval
+is as dense as in a large interval. In particular, 
+
+\begin{conjecture}\label{smoothconjecture}
+For any constant $a>0$, 
+$$ \Psi(p+1+2\sqrt{p}, L_p[a]) - \Psi(p+1-2\sqrt{p}, L_p[a]) 
+= \sqrt{p} L_p[-1/(2a) + o(1)]. $$
+\end{conjecture}
+
+Though this conjecture has not been  proved yet, it is widely
+believed to be true. See \cite{Lenstra87,LenstraLe90} for details. 
+In fact, Lenstra's elliptic curve factorization algorithm
+relies on this conjecture to achieve the subexponential 
+time complexity.
+
+
+\begin{theorem}\label{main}
+Assume that Conjecture~\ref{smoothconjecture} is true.
+Then there exist absolute constants $c_1$ and $c_2$ such 
+that for any natural
+number $n$, a non-zero multiple of $n!$ can be computed by a 
+straight-line program 
+of length at most $L_n[ c_1]$.
+Furthermore, the straight-line program can be constructed 
+in time $L_n[c_2]$ by a probabilistic Turing machine.
+\end{theorem}
+
+%
+%
+The essential part of the proof of Theorem~\ref{main} is  based on
+Lenstra's elliptic curve factorization method. 
+Let $\E$ be an elliptic curve $y^2 = x^3 + ax +b$ with $a,b\in \Z$
+and $P_s(x)$ be 
+the univariate $s$-th division polynomial of $\E$.
+Given $n$ and $x$, $P_n (x)$ can be computed by a 
+straight-line program of length $O(\log n)$ using  $1$, $x$, $a$ and
+$b$ as constants. If  $x$, $a$ and $b$ are integers less than $n$,
+then $P_n (x)$ can be calculated by $O(\log n)$ arithmetic
+operations using $1$ as the only constant.
+Let $x$ be an integer which is  
+not the abscissa of a torsion on $\E$, i.e.
+$P_i (x) \not= 0 $ for any positive integer $i$. For any prime $p$, we have
+$p | P_s (x)$ if $s$ is divisible by $|E(\F_p)|$,
+where $E$ is the reduction of $\E$ at $p$ and
+$x$ mod $p$ is the abscissa of a point on $E(\F_p)$ ( $x$ may or may 
+not be an abscissa of a point on $\E(\Q)$).
+
+If the reduction of $\E$ at a random prime 
+$p$ takes a random number between $p - 2\sqrt{p} + 1$ and
+$p + 2\sqrt{p} + 1$ as the order over $\F_q$, then with probability greater 
+than $1$ over a subexponential function on $\log p$, 
+the reduction curve has a smooth order over $\F_p$. Furthermore, given
+an elliptic curve $E/\F_p$, a random integer $x$ mod $p$ becomes an abscissa
+of a point on $E(\F_p)$  with a constant probability
+(about $1/2$).
+Hence if $S$ is a large smooth number and $x$ is an arbitrary
+integer,  $P_S(x)$ contains a lot of distinct prime factors. 
+In order to get a multiple of $n!$, we only need to 
+collect subexponentially many elliptic curves and evaluate their $S$-th
+division polynomials at polynomially many integers.  We will show 
+that randomly chosen elliptic curves and integers 
+suffice. 
+The effects of the global torsions
+will be carefully controlled.
+
+This paper is organized as follows.
+In Section~\ref{preliminaries}, we define the straight-line program and
+the ultimate complexity, and prove a lemma about bipartite graphs.
+In Section~\ref{elliptic curves}, we review some facts about elliptic curves.
+In Section~\ref{proof of the main theorem}, we formally prove the main theorem.
+We conclude this paper by a discussion section.
+
+\section{Preliminaries}\label{preliminaries}
+
+%
+
+A straight-line program of an integer is a sequence
+of ring operations, which outputs the integer in the last 
+operation. Formally
+
+\begin{definition}
+A straight-line program of an integer $m$
+is  a sequence of instructions 
+  $$ z \leftarrow x \alpha y $$
+where  $\alpha\in \{+, -, *\}$, $x$, $y$ are two previously appeared symbols
+or $1$ and
+ $z$ is a new symbol, such that after we execute 
+the instructions sequentially, 
+the last symbol  will represent the value of $m$.
+The length of the program is the number of instructions.
+The length of the shortest straight-line program of $m$
+is called the straight-line complexity of $m$.
+\end{definition}
+
+
+An integer $n$ has a straight-line complexity
+at most $2\log n$. In some cases, a straight-line 
+program is a very compact description of an integer.
+It can represent a huge number  in small length.
+For example, the number $n^m$ can be computed using
+the repeated squaring technique and hence has a straight-line complexity
+at most $2\log n + 2\log m$.
+
+\begin{definition}
+Let $u$ be a real number. An integer $a$ is  ultimately $u$-computable,
+if there exists a nonzero integer sequence $m$ such that
+$a m$ can be computed by a straight-line program
+of length at most $u$. The smallest $u$ is called the
+ultimate complexity of $a$.
+Let $f$ be a function in $\R \rightarrow \R$.
+A sequence of integers $a_n$ is  ultimately $f$-computable,
+if for any $n$, there exists a nonzero integer $m_n$ such that
+$a_n m_n$  is ultimately $f(n)$-computable. 
+\end{definition}
+
+In this paper, we study the ultimate complexity of $n!$.
+First we show that this problem can be reduced to
+studying the ultimate complexity of the product of primes up to $n$.
+
+\begin{lemma}
+
+Let $p_n$ be the $n$-th prime number.
+If  the sequence $\alpha_n= p_1 p_2 \cdots p_m$, where $p_m$ is
+the largest prime less than or equal to $n$, can be
+ultimately computed by a
+straight-line program of length $f(n)$,
+then  $n!$ can be ultimately computed by a 
+straight-line program of length
+$f(n) + 2\log n$.
+
+\end{lemma}
+
+\begin{proof}
+This follows from a simple fact that $n! | (\alpha_n)^n$. 
+Note that the exponent $n$ is the minimum possible.
+\end{proof}
+
+
+Now we prove a lemma about bipartite graphs.
+Given a bipartite graph $G = (X \cup  Y, E)$ ( $E\subseteq X\times Y$), 
+we say that a 
+subset $A \subseteq X$ 
+dominates a subset $B \subseteq Y$, if every vertex in 
+$B$ is adjacent to at least one vertex in $A$.
+
+\begin{lemma}\label{bipartite}
+
+For a simple undirected bipartite graph $ G = (X \cup  Y, E) $, 
+let $m= |X|$ and $n = |Y|$. If every vertex in $X$ has degree greater
+than $d = \lceil n/r \rceil $ where $ 2 < r  < { n \over 2\log m}$, 
+then there exists a subset $S \subseteq Y$,
+with cardinality $ g = \lceil 2 r \log m \rceil $,  which dominates
+$X$. Moreover, if we randomly choose a subset of $Y$ with cardinality
+$g $, it dominates $X$ with probability greater than $1 - {1 \over
+m}$.
+
+\end{lemma}
+
+\begin{proof}
+From $X \times Y$, we construct a new bipartite graph $X \times
+\Y$ as follows. $\Y$ is the set of all the subsets of $Y$ with 
+$g$ elements. For any $u \in X$ and $v\in \Y$, $u$ and $v$ are joined
+by an edge iff in  $X\times Y$, $u$ is adjacent to at least one vertex 
+in $v \subseteq Y$.
+
+For every $u \in X$, its degree in $X \times \Y$ is
+greater than $ { n \choose g} - {n - d \choose g}. $
+The total number of edges in $X \times \Y$ is thus greater than
+$ m ({ n \choose g} - {n - d \choose g}) $. The average degree 
+of elements in $\Y$ is greater than
+$$ {m({ n \choose g} - {n - d \choose g}) \over { n \choose g} } = 
+m ( 1- {n - d \choose g}/ { n \choose g} ). $$
+We have
+\begin{eqnarray*}
+{n - d \choose g}/ { n \choose g} &=&
+{(n - d)!/ ( n - d - g)!  \over n!/ (n - g)!}\\
+&=& { (n - d )(n - d - 1) \cdots (n - d - g 
++ 1) \over n (n-1) \cdots (n -  g + 1)} \\
+& < & (1 - {d \over n})^g < ( 1 - { 1\over r})^{2r\log m} \\
+& < & {1 \over m^2}.
+\end{eqnarray*}
+
+Suppose that $x|\Y|$ vertices in $\Y$ have degree less than $m$. The average
+degree of vertices in $\Y$ is less than
+$ m (1-x) + (m-1) x = m - x.$ Hence $m - x > m ( 1 - {1 \over m^2})$.
+This implies that $x < {1 \over m}$. 
+\end{proof}
+
+This lemma will be used in several places in the paper. First we present
+a simple consequence of the lemma.
+
+
+\begin{corollary}\label{nonresidue}
+Let $p$ be a prime. If we randomly pick $n = \lceil 6\log p \rceil $ 
+integers $a_1, a_2, \cdots, a_n$
+between $2$ and $p$ inclusive, then with probability 
+at least $1 - {2\log p \over p}$, for every prime 
+$q$, $2 < q \leq p$, at least one of integers in $\{a_1, a_2, \cdots,
+a_n\}$  is a  quadratic nonresidue modulo $q$.
+\end{corollary}
+
+\begin{proof}
+For every prime $q$, $2 < q \leq p$, at most $p/3$ of the integers
+between $2$ and $p$ inclusive
+have prime factor $q$. For the rest of 
+integers, half of them are quadratic nonresidues modulo $q$.
+Hence at least $p/3$ of the integers
+in the same range  are quadratic nonresidues modulo $q$.
+By replacing $r$ with $3$ in Lemma~\ref{bipartite} we obtain  the corollary,
+as there are  $(1 + \epsilon) {p \over \log p}$ primes less than $p$.
+\end{proof}
+
+\section{Elliptic Curves}\label{elliptic curves} 
+
+An elliptic curve is a smooth cubic curve.
+Let $k$ be a field. If the characteristic of $k$
+is not $2$ or $3$,
+we may assume that the elliptic curve is given
+by an equation of the form
+$$ y^2 = x^3 + ax +b, \hspace{0.5in} a,b\in k.$$
+The discriminant of this curve is defined as $-16(4a^3 + 27b^2)$,
+whose essential part is the
+discriminant of the polynomial $x^3 + ax + b$. 
+It should be non-zero as the curve is smooth.
+For detailed information about elliptic curves,
+we refer to Silverman's book \cite{Silverman86}.
+
+
+The set of points on an elliptic curve consists of the solution set of
+the definition equation plus a point at infinity. These points form an
+abelian group with the infinity point as the identity.  We call a
+point {\em a torsion} if it has a finite order in the group.  The
+abscissa of the torsions of order $n>3$ are the solutions of
+$P_n^\E (x)$, the $n$-th division polynomial of $\E$.  Sometimes we omit the
+superscription $\E$ if  no confusion is possible. These
+polynomials can be computed recursively as follows.  
+
+\begin{eqnarray*}
+P_1 &=& 1\\
+P_2 &=& 1\\
+P_3 &=& 3x^4 + 6ax^2 + 12 b x - a^2\\
+P_4 &=& 2(x^6 + 5ax^4 + 20bx^3 - 5a^2 x^2 - 4ab x - 8b^2 - a^3)\\
+P_{4n+1} &=& 16 ( x^3 + ax + b) P_{2n +2} P_{2n}^3 -
+P_{2n-1} P_{2n + 1}^3 \\
+P_{4n+2} &=& P_{2n+1} (P_{2n+3} P_{2n}^2
+- P_{2n-1} P_{2n+2}^2 )\\
+P_{4n+3} &=& P_{2n + 3} P_{2n+1}^3 - 16(x^3 + ax +b)
+P_{2n} P_{2n +2}^3\\
+P_{4n+4} &=& P_{2n+2} ( P_{2n + 4} P_{2n+1}^2 -
+P_{2n} P_{2n+3}^2)
+\end{eqnarray*}
+
+
+We have
+
+\begin{proposition}\label{divisionpol}
+For any positive integers $n$ and $x$, the integer $P^\E_n (x)$ 
+can be computed by a straight-line
+program of length $O(\log n + \log (|x| + 1) + \log (|a| + 1)+ \log
+(|b| + 1)) $, where $\E$ is the
+elliptic curve $y^2 = x^3 + ax + b$ with $a,b\in \Z$.
+\end{proposition}
+
+See \cite{Cheng02} for the proof of (a stronger version of) the
+proposition. It is based on the ideas of repeated doubling
+and dynamical programming.
+
+\begin{proposition}
+Let $\E: y^2 = x^3 + ax +b$ be an elliptic curve defined over $\Z$.   
+Assume that $p$ does not divide the discriminant.
+If $x$ is an integer and
+\begin{enumerate}
+\item $x$ mod $p$ is the abscissa of a point on $E(\F_p)$,
+\item the point
+$(x, \sqrt{x^3+ax+b})$ is not a torsion on $\E$,
+\end{enumerate}
+then 
+$P_l(x) \not= 0$ and $ p | P_l (x)$,
+where $l$ is any non-zero multiple of  $ | E(\F_p)|$.
+\end{proposition}
+
+\begin{proof} 
+For any $l$, $P_l(x) \not= 0$ since
+$x$ is not a torsion. We have $p | P_l (x)$,
+since the point with $x$ mod $p$ as its abscissa
+has order dividing $|E(\F_p)|$ and $l$. 
+\end{proof}
+
+Let $\E: y^2 = x^3 + ax +b$ be an elliptic curve defined over $\Z$.
+The torsion points on $\E$ with integral abscissa 
+(thus $y$-coordinates are  integers
+or  quadratic algebraic numbers) have order at most $18$,
+as shown in the  celebrated Uniform Boundedness Theorem
+in the quadratic number fields \cite{kamienny92,KenkuMo88}.
+Hence such integers must be the roots of some $P_n (x)$ where 
+$n\leq 18$, or of $x^3 + ax +b$.
+The maximal possible roots of those equations are bounded by
+the sum of the degrees of the equations, which is an absolute
+constant. Let $B$ denote this constant. One can take $B = 1035$.
+Define
+$$ R_{\E} (p) = \{ x | x\in \Z, 1\leq x\leq p, (x,  \sqrt{x^3+ax+b}) 
+\mbox{ is not a torsion on }\E \}. $$
+Then $| R_{\E} (p) | \geq p -  B $. Given an integer, we can
+decide whether the integer is in $R_{\E} (p)$ in polynomial time.
+From Lemma~\ref{bipartite}, we conclude
+
+\begin{corollary}\label{xcoordinates}
+Let $p$ be a prime and
+$\E: y^2 = x^3 + ax +b$ be an elliptic curve defined over $\Z$
+with $1\leq a\leq p-1$ and $1\leq b\leq p-1$. 
+If    $n= \lceil 6 \log p\rceil $ integers 
+$x_1, x_2, \cdots, x_n$ are randomly chosen from $ R_{\E} (p)$, 
+then with probability greater than $ 1-
+{2 \log p \over p}$,   for any prime $q$ satisfying
+$7B < q\leq p$ and $ q\not| 4a^3 + 27b^2$, 
+one of $x_i$ mod $q$ is the abscissa of a point on the reduction
+of $\E$ at $q$.
+\end{corollary}
+
+\begin{proof}
+We construct a bipartite graph $P\times Y$ as follows.
+The set $P$ consists of all the prime numbers from $7B$ to $p$
+which are not  the prime factors of $4a^3 + 27 b^2$.
+Let $Y = R_{\E} (p)$. For any $q\in P$ and $x\in Y$, 
+draw an edge between $q$ and $x$ iff $x^3 + ax +b $ is 
+a quadratic residue modulo $q$.
+
+For a prime $q$, there are at least $ q - 2\sqrt{q} +1 $
+many points on the reduction of $ \E$ at $q$. Hence there are
+at least $  {q-2\sqrt{q} \over 2} $  many  $x$ between $1$ and $q$
+inclusive such that $x^3 + ax + b$ are quadratic residues modulo $q$.
+Among them, ${q-2\sqrt{q} \over 2} - B$ many are not torsion points.
+To count such elements between $1$ and $p$ inclusive, we need to
+multiple the number by $\lfloor {p \over q} \rfloor$. Thus
+the degree of $q$ in $P$ is greater than $ ({q-2\sqrt{q} \over
+2} - B) \times \lfloor {p \over q}\rfloor 
+> {q \over 3}\times \lfloor {p \over q} \rfloor
+= {p \over 3} $ for $q > 7B$.
+The theorem now follows  from Lemma~\ref{bipartite}.
+\end{proof}
+
+The $j$-invariant of the curve $y^2 = x^3 + ax +b$ is defined 
+as $ j = 1728{ 4a^3 \over 4a^3 + 27b^2}$.
+Two elliptic curves with a same $j$-invariant are
+isomorphic over the algebraic closed field.
+For elliptic curves defined over a prime finite field $\F_p$ where $p>3$,
+two curves with a same $j$-invariant may not be isomorphic.
+If $j \not= 0$ or $1728$, there are exactly two
+isomorphic classes which have the same $j$-invariant,
+one  can be represented by $y^2 = x^3 + kx + k$ and the other by
+$y^2 = x^3 + c^2 k x  + c^3 k$, 
+where $k = {27j \over 4( 1728- j)}$ and  $c$ is 
+a quadratic nonresidue modulo $p$. 
+There are different number
+of points over the two classes of curves.
+There are at most $6$ isomorphic classes with $j=0$, 
+and at most $4$ isomorphic classes with $j = 1728$.
+
+We are interested in counting the number of isomorphic classes of
+elliptic curves
+with the number of points coming from a given set. In
+\cite{Lenstra87} the following proposition was proved.
+
+\begin{proposition}\label{LenstraProposition}
+There exist two constants $c_1, c_2$ such that
+if $A$ is a set of integers between $p+1-\sqrt{p}$ and $p+1+\sqrt{p}$,
+the number of non-isomorphic classes of elliptic curves defined
+over $\F_p$ whose number of points over $\F_p$ are in $A$ is
+$$ c_1 \sqrt{p} (|A| -2)/{\log p} \leq N \leq c_2 \sqrt{p} |A| {\log p} (\log
+\log p)^2. $$
+\end{proposition}
+
+
+
+\section{Proof of the Main Theorem}
+\label{proof of the main theorem}
+
+
+Our goal is to construct a straight-line program of
+some multiple of $\alpha_p = 2\times 3\times 5\times \cdots \times p$ in 
+$L_p[ c_1]$ time for some constant $c_1$.
+Firstly, we  compute a number $S = 2^{e_1} \times 3^{e_2} 
+\cdots \times p_s^{e_s}$, where $p_s$ is the maximal prime
+less than or equal to $L_p[ 1]$ and for every $1\leq i\leq s$, $p_i^{e_i}$
+is the least $p_i$-power greater than $p+1+2\sqrt{p}$. Obviously
+we can compute $S$ in time $L_p [ 2 + o(1)]$.
+
+Secondly, we  randomly choose $l = \lceil 6\log p\rceil$ integers 
+$c_1,c_2,\cdots, c_l$ between $2$ and $p$ inclusive. 
+We call the  step  successful if for every prime $2 < q\leq p$,
+at least one of the integers is a quadratic nonresidue mod $q$. The step
+succeeds with probability greater than $1 - {2\log p \over p}$
+according to Lemma~\ref{nonresidue}.
+
+Denote by $ {\bf D}$ the set of elliptic curve
+$ \{ y^2 = x^3 + ax +a | 1\leq a\leq p \} 
+\cup \{ y^2 = x^3 + ac_i^2 x  +ac_i^3 
+|1\leq i \leq l, 1\leq a\leq p \}$.
+Construct a bipartite graph $X\times {\bf D}$ as follows.
+$X$ consists of all the primes between $7B+1$ and $p$ inclusive.
+For any prime $q\in X$ and any elliptic curve $\E\in {\bf D}$,
+connect $q$ and $\E$ by an edge iff the reduction curve $E$ of
+$\E$ at $q$ is non-singular, and 
+the order of $E(\F_q)$ is $L_p [ 1]$-smooth.
+
+\begin{lemma}\label{degree}
+The degree of every element in $X$ is greater than
+$ p L_p [ -1/2 + o(1)]$ under 
+Conjecture~\ref{smoothconjecture}.
+\end{lemma}
+
+\begin{proof}
+For any prime $ 7B < q \leq p$, consider the subset of
+${\bf D}$: 
+ $$ {\bf D}_q = \{ y^2 = x^3 + ax +a | 1\leq a\leq q \} \cup \{ y^2 =
+x^3 + ac_i^2 x +ac_i^3 |1\leq i \leq l, 1\leq a< q \}. $$ The
+$j$-invariants of $y^2 = x^3 + ax +a$ and $y^2 = x^3 + ac_i^2 x
++ac_i^3$ are $1728 { 4a \over 4a + 27} $.  If one of integers in
+$\{c_1, c_2, \cdots, c_n\}$ is a quadratic nonresidue modulo $q$, then
+there exist representations of all the isomorphic classes of elliptic
+curves over $\F_q$ in ${\bf D}_q$, except for the curves with
+$j$-invariants $0$ or $1728$.  There are at least $\sqrt{q} \over L_q[
+1/2 + o(1)]$ many $L_q [ 1]$-smooth integers between $q - 2\sqrt{q} +
+1$ and $ q + 2\sqrt{q} + 1$ according to
+Conjecture~\ref{smoothconjecture}.  Hence there are at least $
+\sqrt{q} {\sqrt{q} \over L_q[ 1/2 + o(1)]} = {q \over L_q [ 1/2 +
+o(1)]}$ curves in ${\bf D}_q$ which have $L_q[ 1]$-smooth orders over
+$\F_q$ according to Proposition~\ref{LenstraProposition}.  In the set
+${\bf D}$, we need to multiply this number by $ \lfloor {p \over q}
+\rfloor $, i.e. there are at least $ {q \over L_q[1/2 + o(1)]} \lfloor {p \over
+q}\rfloor > {p \over L_p [ 1/2 + o(1)]} $ curves in ${\bf D}$ have $L_p [
+1]$-smooth order over $\F_q$.  Hence the degree of $q$ in $X \times
+{\bf D}$ is greater than $p \over L_p [ 1/2 + o(1)]$.
+\end{proof}
+
+
+Now we proceed to the third step. We randomly choose $w = \lceil L_p [
+1]\rceil $ curves $\E_1, \cdots, \E_w$ from $D$.  We call the step
+successful if for any prime $7B\leq q\leq p$, $q$ does not divide the
+discriminant of at least one of the curves in $\{\E_1, \cdots, \E_w\}$
+and the reduction of this curve at $q$ has a $L_p[ 1]$-smooth order
+over $\F_q$. In the other words, in graph $X \times {\bf D}$, $\{\E_1,
+\cdots, \E_w\}\subseteq {\bf D}$ dominates $X$. Since $L_p [ 1] >
+2\log p L_p[ 1/2 + o(1)]$, the step succeeds with probability at least
+$1 - {2 \log p \over p}$ according to Lemma~\ref{bipartite} and
+Lemma~\ref{degree}.
+
+
+In the fourth step, for each $1\leq i \leq w$, we pick $h = \lceil
+6\log p\rceil$ random
+integers $x_{i,1}, x_{i,2}, \cdots, x_{i,h}$ in $R_{\E_i} (p)$.
+We call the  $i$-th sub-step  successful, if
+for any prime $7B < q\leq p$, at least one integer in 
+$\{x_{i,1}, x_{i,2}, \cdots, x_{i,h}\}$ modulo $q$ 
+is the abscissa of a $\F_q$-point in the reduction curve of $\E_i$
+at $q$. The successful probability for each sub-step 
+is greater than $ 1 -  {2 \log p \over p}$
+according to Corollary~\ref{xcoordinates}. Hence
+the successfully probability for this step is
+greater than $ (1 -  {2 \log p \over p})^w$.
+
+\begin{lemma}
+All these four steps are successful with probability
+$$ (1- {2\log p \over p})^{ L_p [ 1/2 + o(1)]} > 1/3.  $$
+\end{lemma}
+
+If all the four steps are successful, then
+we can get a multiple of $\alpha_p $ by evaluating
+the $S$-th division polynomials of $\E_1, \cdots, \E_w$ on
+$x_{1,1}, x_{1,2}, \cdots, x_{1,h};\cdots ;x_{w,1},$ $\cdots, x_{w, h}$
+respectively and multiplying the results together. 
+Now we are ready to  write the straight-line program for
+a multiple of $2\times 3\times 5\times \cdots \times p$.
+
+\begin{enumerate}
+
+\item Start by computing the product of all the primes
+less than $7B$. Let the result be $T_1$.
+
+\item Add instructions to compute 
+$$P^{\E_1}_S (x_{1,1}), \cdots,P^{\E_1}_S(x_{1,h}); 
+\cdots; P^{\E_w}_S(x_{w,1}), \cdots, P^{\E_w}_{S} (x_{w, h}). $$
+
+\item Add instructions to compute 
+$$T_2 \leftarrow 
+\prod_{ 1\leq i\leq w,1\leq k\leq h} P^{\E_i}_{S}(x_{i,k}). $$
+
+\item Add $T \leftarrow T_1 \times T_2$ into the straight-line program.
+
+\end{enumerate}
+
+Based on the analysis in this paper,
+it can be verified that the above straight-line program 
+computes a product of $\alpha_p$ and it has subexponential length. 
+
+
+\section{Discussion}\label{discussion}
+
+The relation between ultimate complexity and integer factorization
+can be further explored.
+
+Firstly, can we derive a factorization algorithm 
+from a straight-line program for a multiple of $n!$? 
+The only problem here is that the multiple of $n!$, i.e. $n!m_n$, may 
+contain primes greater that $n$. 
+We must try to restrict the integer $m_n$ such that it only has
+primes less than $n$. It seems hard to do so with the algorithm in 
+this paper. 
+%
+%
+%
+%
+
+%
+%
+%
+%
+%
+
+Secondly, is the lower bound of the ultimate complexity of
+$n!$ also subexponential? Since this problem is closely
+related to the integer factorization problem, which is believed not 
+to have
+a polynomial time algorithm, we suspect that 
+the answer to this question is positive.
+
+%
+%
+%
+%
+%
+%
+%
+
+ 
+The existence of a short straight-line program for a large number 
+does not imply that we can construct the short straight-line program
+in reasonable time.
+Given two integers $m,n$ and a prime $p$, if $m$ mod $p$ 
+is the generator of $\F_p^*$
+and $p\not| n$,
+then there exists a short straight-line program
+for a power of $m$ which is congruent to  $n$ modulo $p$.
+But we do not know how to construct such a straight-line program
+from $m,n$ and $p$, as the problem is equivalent to computing the
+discrete logarithm problem over $\F_p$.
+We believe that it might be possible that for some $n$,
+$n!$ or a multiple of $n!$ have very short straight-line 
+programs, however 
+constructing the program would be very hard.
+
+\bibliographystyle{plain}
+\bibliography{crypto}
+
+
+\end{document}
